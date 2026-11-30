@@ -48,6 +48,22 @@ export function getToken() {
 /** Remove token (logout) */
 export function clearToken() {
   localStorage.removeItem('token');
+  localStorage.removeItem('user');
+}
+
+/** Save user object to localStorage */
+export function saveUser(user) {
+  localStorage.setItem('user', JSON.stringify(user));
+}
+
+/** Get user object from localStorage */
+export function getUser() {
+  const raw = localStorage.getItem('user');
+  try {
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Returns an Authorization header object for authenticated API calls */
