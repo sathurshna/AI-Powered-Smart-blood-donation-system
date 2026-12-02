@@ -5,7 +5,7 @@ const BASE = '/api/auth';
  * @param {string} email
  * @param {string} password
  * @param {'donor'|'hospital'} role
- * @returns {Promise<{token: string, role: string}>}
+ * @returns {Promise<{token: string, user: {id: number, email: string, role: 'donor'|'hospital'|'admin'}}>}
  */
 export async function registerUser(email, password, role) {
   const res = await fetch(`${BASE}/register`, {

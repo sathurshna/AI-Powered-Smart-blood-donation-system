@@ -4,17 +4,21 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 const SESSION_KEY = 'donor_session';
 const AuthContext = createContext(null);
 
+async function readSavedSession() {
+  const savedSession = await AsyncStorage.getItem(SESSION_KEY);
+  return savedSession ? JSON.parse(savedSession) : null;
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [storageError, setStorageError] = useState('');
 
-  const restoreSession = useCallback(async () => {
-    setLoading(true);
-    setStorageError('');
+  const loadSession = useCallback(async () => {
     try {
-      const savedSession = await AsyncStorage.getItem(SESSION_KEY);
-      setSession(savedSession ? JSON.parse(savedSession) : null);
+      const savedSession = await readSavedSession();
+      setStorageError('');
+      setSession(savedSession);
     } catch (error) {
       setStorageError(error instanceof Error ? error.message : 'Could not restore your saved session.');
     } finally {
@@ -22,9 +26,32 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const restoreSession = useCallback(async () => {
+    setLoading(true);
+    await loadSession();
+  }, [loadSession]);
+
   useEffect(() => {
-    restoreSession();
-  }, [restoreSession]);
+    let active = true;
+    readSavedSession()
+      .then((savedSession) => {
+        if (!active) return;
+        setStorageError('');
+        setSession(savedSession);
+      })
+      .catch((error) => {
+        if (active) {
+          setStorageError(error instanceof Error ? error.message : 'Could not restore your saved session.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const signIn = useCallback(async (user, token) => {
     const nextSession = { user, token };
