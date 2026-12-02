@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { registerUser, saveToken, saveUser } from '../services/auth.service';
+import { loginUser, registerUser, saveToken, saveUser } from '../services/auth.service';
 import {
   BloodDropIcon,
   HeartPulseIcon,
@@ -40,14 +40,18 @@ function Register({ onRegister, onSwitchToLogin }) {
     setLoading(true);
 
     try {
-      const data = await registerUser(email.trim(), password, role);
-      saveToken(data.token);
+      await registerUser(email.trim(), password, role);
+      const authData = await loginUser(email.trim(), password);
+      if (!authData.token) {
+        throw new Error('Account created, but automatic sign-in failed. Please sign in manually.');
+      }
 
       const userObj = {
-        role: data.role || role,
-        email: email.trim(),
-        id: data.user?.id,
+        role: authData.user?.role || authData.role || role,
+        email: authData.user?.email || email.trim(),
+        id: authData.user?.id,
       };
+      saveToken(authData.token);
       saveUser(userObj);
       onRegister(userObj);
     } catch (err) {
