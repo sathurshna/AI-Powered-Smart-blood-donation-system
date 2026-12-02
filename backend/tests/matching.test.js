@@ -119,6 +119,9 @@ async function runAllTests() {
     // Execute Service: getMatchesForRequest
     const bPosMatches = await getMatchesForRequest(hospUserId, bPosReqId);
     const matchIds = bPosMatches.matches.map((m) => m.id);
+    if (bPosMatches.matches.some((match) => 'latitude' in match || 'longitude' in match)) {
+      throw new Error('Donor coordinates must not be exposed in hospital match results');
+    }
 
     if (!matchIds.includes(d1.rows[0].id) || !matchIds.includes(d2.rows[0].id)) {
       throw new Error('Eligible donors missing from matches');
@@ -137,6 +140,9 @@ async function runAllTests() {
 
     // Execute Service: getNearbyRequestsForDonor
     const d1Nearby = await getNearbyRequestsForDonor(d1User.rows[0].id);
+    if ('latitude' in d1Nearby.donor || 'longitude' in d1Nearby.donor) {
+      throw new Error('Donor coordinates must not be returned in nearby request results');
+    }
     const nearbyReqIds = d1Nearby.requests.map((r) => r.id);
     if (!nearbyReqIds.includes(bPosReqId) || !nearbyReqIds.includes(aNegReqId)) {
       throw new Error('Universal donor O- missing matching open requests');
@@ -195,9 +201,7 @@ async function runAllTests() {
     console.log('  ✅ GET /api/requests/nearby (Hospital) -> 403 Forbidden');
 
   } finally {
-      if (server) {
-        server.close();
-      }
+    server.close();
   }
 }
 

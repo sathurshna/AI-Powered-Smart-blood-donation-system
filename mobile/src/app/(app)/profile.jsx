@@ -94,10 +94,12 @@ export default function DonorProfileScreen() {
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [showManualCoordinates, setShowManualCoordinates] = useState(false);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [notice, setNotice] = useState('');
+  const hasLocation = form.latitude.trim() !== '' && form.longitude.trim() !== '';
 
   useEffect(() => {
     let active = true;
@@ -291,8 +293,11 @@ export default function DonorProfileScreen() {
           ))}
         </View>
 
-        <Text style={styles.fieldLabel}>Location coordinates</Text>
-        <Text style={styles.helpText}>Optional. Enter both values to help rank nearby requests.</Text>
+        <Text style={styles.fieldLabel}>Location for nearby matching</Text>
+        <Text style={styles.helpText}>
+          {hasLocation ? 'Location selected for nearby matching.' : 'Optional. Add your location to help rank nearby requests.'}
+          {' '}Exact coordinates stay hidden unless you choose manual entry.
+        </Text>
         <Pressable
           accessibilityRole="button"
           disabled={locating}
@@ -301,26 +306,42 @@ export default function DonorProfileScreen() {
         >
           {locating
             ? <ActivityIndicator color="#b91c1c" />
-            : <Text style={styles.locationButtonText}>Use my current location</Text>}
+            : <Text style={styles.locationButtonText}>
+              {hasLocation ? 'Update my current location' : 'Use my current location'}
+            </Text>}
         </Pressable>
-        <View style={styles.coordinateRow}>
-          <TextInput
-            keyboardType="decimal-pad"
-            onChangeText={(value) => updateForm('latitude', value)}
-            placeholder="Latitude"
-            placeholderTextColor="#94a3b8"
-            style={[styles.input, styles.coordinateInput]}
-            value={form.latitude}
-          />
-          <TextInput
-            keyboardType="decimal-pad"
-            onChangeText={(value) => updateForm('longitude', value)}
-            placeholder="Longitude"
-            placeholderTextColor="#94a3b8"
-            style={[styles.input, styles.coordinateInput]}
-            value={form.longitude}
-          />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showManualCoordinates }}
+          onPress={() => setShowManualCoordinates((visible) => !visible)}
+          style={styles.manualLocationButton}
+        >
+          <Text style={styles.manualLocationButtonText}>
+            {showManualCoordinates ? 'Hide manual coordinates' : 'Enter coordinates manually'}
+          </Text>
+        </Pressable>
+        {showManualCoordinates && (
+          <View style={styles.coordinateRow}>
+            <TextInput
+              accessibilityLabel="Latitude"
+              keyboardType="decimal-pad"
+              onChangeText={(value) => updateForm('latitude', value)}
+              placeholder="Latitude"
+              placeholderTextColor="#94a3b8"
+              style={[styles.input, styles.coordinateInput]}
+              value={form.latitude}
+            />
+            <TextInput
+              accessibilityLabel="Longitude"
+              keyboardType="decimal-pad"
+              onChangeText={(value) => updateForm('longitude', value)}
+              placeholder="Longitude"
+              placeholderTextColor="#94a3b8"
+              style={[styles.input, styles.coordinateInput]}
+              value={form.longitude}
+            />
+          </View>
+        )}
 
         <Text style={styles.fieldLabel}>Last donation date</Text>
         <Text style={styles.helpText}>
@@ -415,6 +436,8 @@ const styles = StyleSheet.create({
   locationButton: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#fef2f2', borderColor: '#fecaca', borderRadius: 9, borderWidth: 1, justifyContent: 'center', marginTop: 12, paddingHorizontal: 13, paddingVertical: 10 },
   locationButtonPressed: { backgroundColor: '#fee2e2', opacity: 0.9 },
   locationButtonText: { color: '#b91c1c', fontSize: 13, fontWeight: '700' },
+  manualLocationButton: { alignSelf: 'flex-start', marginTop: 10, paddingVertical: 4 },
+  manualLocationButtonText: { color: '#475569', fontSize: 12, fontWeight: '600', textDecorationLine: 'underline' },
   error: { backgroundColor: '#fef2f2', borderColor: '#fecaca', borderRadius: 8, borderWidth: 1, color: '#991b1b', fontSize: 13, marginTop: 16, padding: 10 },
   notice: { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0', borderRadius: 8, borderWidth: 1, color: '#166534', fontSize: 13, marginTop: 16, padding: 10 },
   saveButton: { alignItems: 'center', backgroundColor: '#b91c1c', borderRadius: 10, height: 48, justifyContent: 'center', marginTop: 22 },

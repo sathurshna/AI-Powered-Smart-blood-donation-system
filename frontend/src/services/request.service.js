@@ -52,6 +52,35 @@ export async function updateRequestStatus(requestId, status) {
 }
 
 /**
+ * Open hospital requests compatible with the logged-in donor's blood group.
+ */
+export async function getNearbyRequests() {
+  const res = await fetch(`${BASE}/nearby`, {
+    headers: { ...authHeader() },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to fetch nearby requests');
+  return data;
+}
+
+/**
+ * Donor accepts an open blood request.
+ * @param {number|string} requestId
+ */
+export async function acceptBloodRequest(requestId) {
+  const res = await fetch(`/api/donations/requests/${requestId}/accept`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeader(),
+    },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to accept request');
+  return data;
+}
+
+/**
  * Fetch matched donors for a request.
  * @param {number|string} requestId
  */
