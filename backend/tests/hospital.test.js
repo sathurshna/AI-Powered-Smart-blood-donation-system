@@ -49,13 +49,17 @@ async function runHospitalTests() {
         name: 'National Blood Bank Center',
         address: '555 Health Avenue, Colombo',
         phone: '0112111222',
+        latitude: 6.9271,
+        longitude: 79.8612,
       }),
     });
     if (createRes.status !== 201) {
       throw new Error(`Create hospital profile failed with status ${createRes.status}`);
     }
     const createData = await createRes.json();
-    if (createData.name !== 'National Blood Bank Center') {
+    if (createData.name !== 'National Blood Bank Center'
+      || Number(createData.latitude) !== 6.9271
+      || Number(createData.longitude) !== 79.8612) {
       throw new Error('Created hospital profile name mismatch');
     }
     console.log('  ✅ POST /api/hospitals/profile -> 201 Created');
@@ -68,7 +72,8 @@ async function runHospitalTests() {
       throw new Error(`Get hospital profile failed with status ${getRes.status}`);
     }
     const getData = await getRes.json();
-    if (getData.name !== 'National Blood Bank Center' || getData.phone !== '0112111222') {
+    if (getData.name !== 'National Blood Bank Center' || getData.phone !== '0112111222'
+      || Number(getData.latitude) !== 6.9271 || Number(getData.longitude) !== 79.8612) {
       throw new Error('Get hospital profile returned unexpected data');
     }
     console.log('  ✅ GET /api/hospitals/profile -> 200 OK');
@@ -89,10 +94,37 @@ async function runHospitalTests() {
       throw new Error(`Update hospital profile failed with status ${updateRes.status}`);
     }
     const updateData = await updateRes.json();
-    if (updateData.phone !== '0119998888' || updateData.address !== '777 New Medical Square') {
+    if (updateData.phone !== '0119998888' || updateData.address !== '777 New Medical Square'
+      || Number(updateData.latitude) !== 6.9271 || Number(updateData.longitude) !== 79.8612) {
       throw new Error('Updated hospital profile values mismatch');
     }
     console.log('  ✅ PUT /api/hospitals/profile -> 200 OK');
+
+    const locationUpdateRes = await fetch(`${baseUrl}/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${hospitalToken}`,
+      },
+      body: JSON.stringify({ latitude: 7.2906, longitude: 80.6337 }),
+    });
+    const locationUpdateData = await locationUpdateRes.json();
+    if (locationUpdateRes.status !== 200 || Number(locationUpdateData.latitude) !== 7.2906
+      || Number(locationUpdateData.longitude) !== 80.6337) {
+      throw new Error('Hospital location update failed');
+    }
+
+    const invalidLocationRes = await fetch(`${baseUrl}/profile`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${hospitalToken}`,
+      },
+      body: JSON.stringify({ latitude: 91, longitude: 80 }),
+    });
+    if (invalidLocationRes.status !== 400) {
+      throw new Error(`Expected invalid hospital latitude to return 400, got ${invalidLocationRes.status}`);
+    }
 
     // 4. Role RBAC Verification (Donor user blocked)
     const rbacRes = await fetch(`${baseUrl}/profile`, {

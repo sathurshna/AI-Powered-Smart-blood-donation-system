@@ -26,7 +26,9 @@ CREATE TABLE hospitals (
     user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     name VARCHAR(150) NOT NULL,
     address VARCHAR(255),
-    phone VARCHAR(20)
+    phone VARCHAR(20),
+    latitude DECIMAL(9,6),
+    longitude DECIMAL(9,6)
 );
 
 -- Blood requests created by hospitals
