@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Link } from 'expo-router';
+import * as Location from 'expo-location';
 import { useAuth } from '../../context/AuthContext';
 import { createDonorProfile, getDonorProfile, updateDonorProfile } from '../../services/donor';
 
@@ -92,6 +93,7 @@ export default function DonorProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -121,6 +123,33 @@ export default function DonorProfileScreen() {
 
   function updateForm(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleUseCurrentLocation() {
+    setLocating(true);
+    setError('');
+    setNotice('');
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== 'granted') {
+        setError('Location permission was denied. You can enter coordinates manually.');
+        return;
+      }
+
+      const currentLocation = await Location.getCurrentPositionAsync({});
+      setForm((current) => ({
+        ...current,
+        latitude: currentLocation.coords.latitude.toFixed(6),
+        longitude: currentLocation.coords.longitude.toFixed(6),
+      }));
+      setNotice('Current location added. Save changes to update your profile.');
+    } catch (locationError) {
+      setError(locationError instanceof Error
+        ? `Could not get your location: ${locationError.message}`
+        : 'Could not get your location. You can enter coordinates manually.');
+    } finally {
+      setLocating(false);
+    }
   }
 
   async function handleSave() {
@@ -264,6 +293,16 @@ export default function DonorProfileScreen() {
 
         <Text style={styles.fieldLabel}>Location coordinates</Text>
         <Text style={styles.helpText}>Optional. Enter both values to help rank nearby requests.</Text>
+        <Pressable
+          accessibilityRole="button"
+          disabled={locating}
+          onPress={handleUseCurrentLocation}
+          style={({ pressed }) => [styles.locationButton, (pressed || locating) && styles.locationButtonPressed]}
+        >
+          {locating
+            ? <ActivityIndicator color="#b91c1c" />
+            : <Text style={styles.locationButtonText}>Use my current location</Text>}
+        </Pressable>
         <View style={styles.coordinateRow}>
           <TextInput
             keyboardType="decimal-pad"
@@ -373,6 +412,9 @@ const styles = StyleSheet.create({
   bloodGroupTextSelected: { color: '#b91c1c' },
   coordinateRow: { flexDirection: 'row', gap: 10, marginTop: 10 },
   coordinateInput: { flex: 1, minWidth: 0 },
+  locationButton: { alignItems: 'center', alignSelf: 'flex-start', backgroundColor: '#fef2f2', borderColor: '#fecaca', borderRadius: 9, borderWidth: 1, justifyContent: 'center', marginTop: 12, paddingHorizontal: 13, paddingVertical: 10 },
+  locationButtonPressed: { backgroundColor: '#fee2e2', opacity: 0.9 },
+  locationButtonText: { color: '#b91c1c', fontSize: 13, fontWeight: '700' },
   error: { backgroundColor: '#fef2f2', borderColor: '#fecaca', borderRadius: 8, borderWidth: 1, color: '#991b1b', fontSize: 13, marginTop: 16, padding: 10 },
   notice: { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0', borderRadius: 8, borderWidth: 1, color: '#166534', fontSize: 13, marginTop: 16, padding: 10 },
   saveButton: { alignItems: 'center', backgroundColor: '#b91c1c', borderRadius: 10, height: 48, justifyContent: 'center', marginTop: 22 },

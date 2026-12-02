@@ -26,6 +26,12 @@
         {
           "root": "src/app"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SmartBlood to use your location to help find nearby donation requests."
+        }
       ]
     ]
   }
