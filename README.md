@@ -82,9 +82,12 @@ Create the database and execute the schema and seed scripts:
 # Create the database
 createdb smart_blood_donation
 
-# Run schema migrations and seed sample records
+# Initialize a new database
 psql -d smart_blood_donation -f database/schema.sql
 psql -d smart_blood_donation -f database/seed.sql
+
+# For an existing database, apply the hospital-location migration
+psql -d smart_blood_donation -f database/migrations/001_add_hospital_coordinates.sql
 ```
 
 ---

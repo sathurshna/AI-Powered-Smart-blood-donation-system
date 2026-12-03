@@ -27,9 +27,18 @@ function HospitalDashboard({ user, onLogout }) {
   // Profile state
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
-  const [profileForm, setProfileForm] = useState({ name: '', address: '', phone: '' });
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    address: '',
+    phone: '',
+    latitude: '',
+    longitude: '',
+  });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileMessage, setProfileMessage] = useState('');
+  const [profileError, setProfileError] = useState('');
+  const [showManualCoordinates, setShowManualCoordinates] = useState(false);
+  const [locating, setLocating] = useState(false);
 
   // Requests state
   const [requests, setRequests] = useState([]);
@@ -41,8 +50,8 @@ function HospitalDashboard({ user, onLogout }) {
   const [bloodGroup, setBloodGroup] = useState('O+');
   const [unitsNeeded, setUnitsNeeded] = useState(2);
   const [urgency, setUrgency] = useState('high');
-  const [latitude, setLatitude] = useState('6.9271');
-  const [longitude, setLongitude] = useState('79.8612');
+  const [useRequestLocationOverride, setUseRequestLocationOverride] = useState(false);
+  const [requestCoordinates, setRequestCoordinates] = useState({ latitude: '', longitude: '' });
   const [createLoading, setCreateLoading] = useState(false);
   const [createSuccess, setCreateSuccess] = useState('');
   const [createError, setCreateError] = useState('');
@@ -66,6 +75,8 @@ function HospitalDashboard({ user, onLogout }) {
         name: data.name || '',
         address: data.address || '',
         phone: data.phone || '',
+        latitude: data.latitude == null ? '' : String(data.latitude),
+        longitude: data.longitude == null ? '' : String(data.longitude),
       });
     } catch {
       setProfile(null);
@@ -90,20 +101,98 @@ function HospitalDashboard({ user, onLogout }) {
   async function handleSaveProfile(e) {
     e.preventDefault();
     setProfileMessage('');
+    setProfileError('');
+    const hasLatitude = profileForm.latitude.trim() !== '';
+    const hasLongitude = profileForm.longitude.trim() !== '';
+    if (hasLatitude !== hasLongitude) {
+      setProfileError('Enter both coordinates, or leave both blank.');
+      return;
+    }
+
+    const latitudeValue = hasLatitude ? Number(profileForm.latitude) : null;
+    const longitudeValue = hasLongitude ? Number(profileForm.longitude) : null;
+    if (hasLatitude && (!Number.isFinite(latitudeValue) || latitudeValue < -90 || latitudeValue > 90)) {
+      setProfileError('Latitude must be between -90 and 90.');
+      return;
+    }
+    if (hasLongitude && (!Number.isFinite(longitudeValue) || longitudeValue < -180 || longitudeValue > 180)) {
+      setProfileError('Longitude must be between -180 and 180.');
+      return;
+    }
+
     try {
+      const payload = {
+        ...profileForm,
+        latitude: latitudeValue,
+        longitude: longitudeValue,
+      };
       let saved;
       if (!profile) {
-        saved = await createHospitalProfile(profileForm);
+        saved = await createHospitalProfile(payload);
       } else {
-        saved = await updateHospitalProfile(profileForm);
+        saved = await updateHospitalProfile(payload);
       }
       setProfile(saved);
+      setProfileForm({
+        name: saved.name || '',
+        address: saved.address || '',
+        phone: saved.phone || '',
+        latitude: saved.latitude == null ? '' : String(saved.latitude),
+        longitude: saved.longitude == null ? '' : String(saved.longitude),
+      });
       setIsEditingProfile(false);
       setProfileMessage('Hospital profile updated successfully.');
       setTimeout(() => setProfileMessage(''), 3500);
     } catch (err) {
-      alert(`Profile update failed: ${err.message}`);
+      setProfileError(`Profile update failed: ${err.message}`);
     }
+  }
+
+  function handleUseCurrentLocation() {
+    setProfileError('');
+    setProfileMessage('');
+
+    if (!window.isSecureContext) {
+      setProfileError('Location access requires HTTPS or localhost.');
+      return;
+    }
+    if (!navigator.geolocation) {
+      setProfileError('Location access is not available in this browser.');
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setProfileForm((current) => ({
+          ...current,
+          latitude: coords.latitude.toFixed(6),
+          longitude: coords.longitude.toFixed(6),
+        }));
+        setProfileMessage('Current location added. Save your profile to keep it.');
+        setLocating(false);
+      },
+      (locationError) => {
+        const message = locationError.code === 1
+          ? 'Location permission was denied. Allow access in your browser settings.'
+          : locationError.code === 3
+            ? 'Location request timed out. Check device location services and try again.'
+            : 'Could not determine your location. Check device location services and try again.';
+        setProfileError(message);
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, maximumAge: 60000, timeout: 30000 }
+    );
+  }
+
+  function toggleRequestLocationOverride() {
+    if (!useRequestLocationOverride) {
+      setRequestCoordinates({
+        latitude: profile?.latitude == null ? '' : String(profile.latitude),
+        longitude: profile?.longitude == null ? '' : String(profile.longitude),
+      });
+    }
+    setUseRequestLocationOverride((enabled) => !enabled);
   }
 
   async function handleCreateRequest(e) {
@@ -111,6 +200,29 @@ function HospitalDashboard({ user, onLogout }) {
     if (!profile) {
       alert('Please set up your hospital profile first before broadcasting requests.');
       setIsEditingProfile(true);
+      return;
+    }
+
+    const requestLocation = useRequestLocationOverride
+      ? requestCoordinates
+      : { latitude: profile.latitude, longitude: profile.longitude };
+    const latitudeText = requestLocation.latitude == null ? '' : String(requestLocation.latitude).trim();
+    const longitudeText = requestLocation.longitude == null ? '' : String(requestLocation.longitude).trim();
+    if ((latitudeText === '') !== (longitudeText === '')) {
+      setCreateError('Enter both coordinates for this request, or leave both blank.');
+      return;
+    }
+
+    const latitudeValue = latitudeText === '' ? null : Number(latitudeText);
+    const longitudeValue = longitudeText === '' ? null : Number(longitudeText);
+    if (latitudeValue !== null
+      && (!Number.isFinite(latitudeValue) || latitudeValue < -90 || latitudeValue > 90)) {
+      setCreateError('Latitude must be between -90 and 90.');
+      return;
+    }
+    if (longitudeValue !== null
+      && (!Number.isFinite(longitudeValue) || longitudeValue < -180 || longitudeValue > 180)) {
+      setCreateError('Longitude must be between -180 and 180.');
       return;
     }
 
@@ -124,8 +236,10 @@ function HospitalDashboard({ user, onLogout }) {
         units_needed: parseInt(unitsNeeded, 10),
         urgency,
       };
-      if (latitude) payload.latitude = parseFloat(latitude);
-      if (longitude) payload.longitude = parseFloat(longitude);
+      if (latitudeValue !== null && longitudeValue !== null) {
+        payload.latitude = latitudeValue;
+        payload.longitude = longitudeValue;
+      }
 
       await createBloodRequest(payload);
       setCreateSuccess(`Emergency broadcast for ${unitsNeeded} units of ${bloodGroup} initiated.`);
@@ -311,6 +425,7 @@ function HospitalDashboard({ user, onLogout }) {
                     <span><strong>{profile.name}</strong></span>
                     <span>📍 {profile.address || 'Address unlisted'}</span>
                     <span>📞 {profile.phone || 'Phone unlisted'}</span>
+                    <span>Location {profile.latitude != null && profile.longitude != null ? 'saved' : 'not set'}</span>
                   </div>
                 )}
               </div>
@@ -327,6 +442,11 @@ function HospitalDashboard({ user, onLogout }) {
           {profileMessage && (
             <div style={{ background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0', padding: '0.65rem 1rem', borderRadius: '8px', fontSize: '0.85rem', margin: '0.75rem 0' }}>
               ✓ {profileMessage}
+            </div>
+          )}
+          {profileError && (
+            <div role="alert" style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', padding: '0.65rem 1rem', borderRadius: '8px', fontSize: '0.85rem', margin: '0.75rem 0' }}>
+              {profileError}
             </div>
           )}
 
@@ -362,6 +482,59 @@ function HospitalDashboard({ user, onLogout }) {
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                   style={{ width: '100%', height: '40px', padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1.5px solid #cbd5e1', outline: 'none' }}
                 />
+              </div>
+              <div style={{ gridColumn: '1 / -1' }}>
+                <label style={{ display: 'block', fontSize: '0.825rem', fontWeight: 600, color: '#475569', marginBottom: '0.3rem' }}>
+                  Hospital location
+                </label>
+                <div style={{ color: '#64748b', fontSize: '0.8rem', lineHeight: 1.5 }}>
+                  {profileForm.latitude && profileForm.longitude
+                    ? 'Location selected. New requests will use it by default.'
+                    : 'Optional. Set your location so donors can be matched by distance.'}
+                  {' '}Exact coordinates stay hidden unless you choose manual entry.
+                </div>
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
+                  <button
+                    type="button"
+                    disabled={locating}
+                    onClick={handleUseCurrentLocation}
+                    style={{ height: '38px', padding: '0 0.85rem', background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca', borderRadius: '8px', fontWeight: 700, fontSize: '0.8rem', cursor: locating ? 'wait' : 'pointer' }}
+                  >
+                    {locating ? 'Finding location…' : 'Use my current location'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={showManualCoordinates}
+                    onClick={() => setShowManualCoordinates((visible) => !visible)}
+                    style={{ height: '38px', padding: '0 0.25rem', background: 'none', color: '#475569', border: 'none', fontWeight: 600, fontSize: '0.8rem', cursor: 'pointer', textDecoration: 'underline' }}
+                  >
+                    {showManualCoordinates ? 'Hide manual coordinates' : 'Enter coordinates manually'}
+                  </button>
+                </div>
+                {showManualCoordinates && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', marginTop: '0.75rem' }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '0.3rem' }}>Latitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        value={profileForm.latitude}
+                        onChange={(e) => setProfileForm({ ...profileForm, latitude: e.target.value })}
+                        style={{ width: '100%', height: '40px', padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1.5px solid #cbd5e1', outline: 'none', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 600, color: '#475569', marginBottom: '0.3rem' }}>Longitude</label>
+                      <input
+                        type="number"
+                        step="any"
+                        value={profileForm.longitude}
+                        onChange={(e) => setProfileForm({ ...profileForm, longitude: e.target.value })}
+                        style={{ width: '100%', height: '40px', padding: '0.5rem 0.75rem', borderRadius: '8px', border: '1.5px solid #cbd5e1', outline: 'none', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
               <button
                 type="submit"
@@ -482,36 +655,47 @@ function HospitalDashboard({ user, onLogout }) {
 
               {/* Geolocation Details */}
               <div style={{ marginBottom: '1.5rem', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', padding: '0.85rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
                   <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#475569', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <MapPinIcon size={14} color="#64748b" /> Geo Coordinates
+                    <MapPinIcon size={14} color="#64748b" /> Request location
                   </span>
                   <button
                     type="button"
-                    onClick={() => { setLatitude('6.9271'); setLongitude('79.8612'); }}
-                    style={{ background: 'none', border: 'none', color: '#4f46e5', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+                    onClick={toggleRequestLocationOverride}
+                    style={{ background: 'none', border: 'none', color: '#4f46e5', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer', padding: 0, textAlign: 'right' }}
                   >
-                    Use Colombo HQ
+                    {useRequestLocationOverride ? 'Use hospital profile location' : 'Set a different location'}
                   </button>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
-                  <input
-                    type="number"
-                    step="any"
-                    placeholder="Lat (e.g. 6.9271)"
-                    value={latitude}
-                    onChange={(e) => setLatitude(e.target.value)}
-                    style={{ width: '100%', height: '34px', padding: '0 0.5rem', fontSize: '0.825rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', boxSizing: 'border-box' }}
-                  />
-                  <input
-                    type="number"
-                    step="any"
-                    placeholder="Lng (e.g. 79.8612)"
-                    value={longitude}
-                    onChange={(e) => setLongitude(e.target.value)}
-                    style={{ width: '100%', height: '34px', padding: '0 0.5rem', fontSize: '0.825rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', boxSizing: 'border-box' }}
-                  />
+                <div style={{ color: '#64748b', fontSize: '0.78rem', lineHeight: 1.5, marginTop: '0.4rem' }}>
+                  {useRequestLocationOverride
+                    ? 'This request will use the optional coordinates below.'
+                    : profile?.latitude != null && profile?.longitude != null
+                      ? 'New requests use your saved hospital location.'
+                      : 'No hospital location saved. Requests can still be sent without distance matching.'}
                 </div>
+                {useRequestLocationOverride && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px', marginTop: '0.6rem' }}>
+                    <input
+                      aria-label="Request latitude"
+                      type="number"
+                      step="any"
+                      placeholder="Latitude"
+                      value={requestCoordinates.latitude}
+                      onChange={(e) => setRequestCoordinates({ ...requestCoordinates, latitude: e.target.value })}
+                      style={{ width: '100%', height: '34px', padding: '0 0.5rem', fontSize: '0.825rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', boxSizing: 'border-box' }}
+                    />
+                    <input
+                      aria-label="Request longitude"
+                      type="number"
+                      step="any"
+                      placeholder="Longitude"
+                      value={requestCoordinates.longitude}
+                      onChange={(e) => setRequestCoordinates({ ...requestCoordinates, longitude: e.target.value })}
+                      style={{ width: '100%', height: '34px', padding: '0 0.5rem', fontSize: '0.825rem', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#ffffff', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Submit Button */}
