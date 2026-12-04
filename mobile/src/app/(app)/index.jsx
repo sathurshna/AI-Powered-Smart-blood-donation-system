@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 
 export default function DonorHomeScreen() {
@@ -26,7 +26,8 @@ export default function DonorHomeScreen() {
         <View style={styles.badge}><Text style={styles.badgeText}>DONOR HOME</Text></View>
         <Text style={styles.title}>You’re signed in</Text>
         <Text style={styles.email}>{session?.user?.email}</Text>
-        <Text style={styles.note}>Your donor profile and matching requests will be available here.</Text>
+        <Text style={styles.note}>Keep your donor information and availability up to date.</Text>
+        <Link href="/(app)/profile" style={styles.profileLink}>Manage donor profile</Link>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
         <Pressable disabled={signingOut} onPress={handleSignOut} style={styles.button}>
           {signingOut
@@ -46,6 +47,7 @@ const styles = StyleSheet.create({
   title: { color: '#0f172a', fontSize: 27, fontWeight: '800', marginTop: 20 },
   email: { color: '#334155', fontSize: 15, marginTop: 8 },
   note: { color: '#64748b', fontSize: 14, lineHeight: 21, marginTop: 14 },
+  profileLink: { alignSelf: 'flex-start', color: '#b91c1c', fontSize: 14, fontWeight: '800', marginTop: 14 },
   error: { color: '#991b1b', fontSize: 13, marginTop: 15 },
   button: { alignItems: 'center', backgroundColor: '#b91c1c', borderRadius: 10, height: 48, justifyContent: 'center', marginTop: 24 },
   buttonText: { color: '#fff', fontSize: 15, fontWeight: '800' },

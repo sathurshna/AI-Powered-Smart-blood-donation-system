@@ -39,7 +39,7 @@ function Login({ onLogin, onSwitchToRegister }) {
       saveToken(data.token);
 
       const userObj = {
-        role: data.role,
+        role: data.user?.role || data.role,
         email: email.trim(),
         id: data.user?.id,
       };

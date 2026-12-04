@@ -56,7 +56,12 @@ async function getMatchesForRequest(hospitalUserId, requestId) {
     });
 
     return {
-      ...donor,
+      id: donor.id,
+      name: donor.name,
+      phone: donor.phone,
+      blood_group: donor.blood_group,
+      available: donor.available,
+      last_donation_date: donor.last_donation_date,
       distance_km: distanceKm,
       match_score: score,
       score_breakdown: breakdown,
@@ -171,8 +176,6 @@ async function getNearbyRequestsForDonor(donorUserId) {
       blood_group: donor.blood_group,
       available: donor.available,
       last_donation_date: donor.last_donation_date,
-      latitude: donor.latitude,
-      longitude: donor.longitude,
     },
     count: requests.length,
     requests,
