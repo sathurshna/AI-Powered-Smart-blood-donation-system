@@ -4,7 +4,6 @@ import { createBloodRequest, getMyRequests, updateRequestStatus, getRequestMatch
 import {
   BloodDropIcon,
   HeartPulseIcon,
-  SparklesIcon,
   HospitalIcon,
   PhoneIcon,
   MapPinIcon,
@@ -56,9 +55,10 @@ function HospitalDashboard({ user, onLogout }) {
   const [createSuccess, setCreateSuccess] = useState('');
   const [createError, setCreateError] = useState('');
 
-  // AI Matches modal state
+  // Compatible donor modal state
   const [activeMatches, setActiveMatches] = useState(null);
   const [matchesLoading, setMatchesLoading] = useState(false);
+  const [matchesError, setMatchesError] = useState('');
   const [selectedRequest, setSelectedRequest] = useState(null);
 
   useEffect(() => {
@@ -269,12 +269,13 @@ function HospitalDashboard({ user, onLogout }) {
   async function handleViewMatches(req) {
     setSelectedRequest(req);
     setMatchesLoading(true);
+    setMatchesError('');
     setActiveMatches(null);
     try {
-      const matches = await getRequestMatches(req.id);
-      setActiveMatches(matches);
+      const result = await getRequestMatches(req.id);
+      setActiveMatches(Array.isArray(result.matches) ? result.matches : []);
     } catch (err) {
-      alert(`Unable to calculate matches: ${err.message}`);
+      setMatchesError(err.message || 'Unable to load compatible donors.');
     } finally {
       setMatchesLoading(false);
     }
@@ -318,7 +319,7 @@ function HospitalDashboard({ user, onLogout }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontWeight: 800, fontSize: '1.2rem', color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  SmartBlood <span style={{ color: '#b91c1c' }}>AI</span>
+                  SmartBlood
                 </span>
                 <span style={{ background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, padding: '2px 6px', color: '#475569', textTransform: 'uppercase' }}>
                   Hospital Console
@@ -395,18 +396,6 @@ function HospitalDashboard({ user, onLogout }) {
             </div>
           </div>
 
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.25rem', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4f46e5', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span>AI Matching Engine</span>
-              <SparklesIcon size={16} color="#4f46e5" />
-            </div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: '0.65rem 0 0.45rem' }}>
-              5-Factor Model
-            </div>
-            <div style={{ fontSize: '0.78rem', color: '#4f46e5', fontWeight: 600 }}>
-              Compatibility · Haversine · Interval
-            </div>
-          </div>
         </section>
 
         {/* Hospital Profile Banner / Card */}
@@ -741,7 +730,7 @@ function HospitalDashboard({ user, onLogout }) {
                   Active Request Pipeline
                 </h2>
                 <p style={{ margin: 0, fontSize: '0.825rem', color: '#64748b' }}>
-                  Manage hospital broadcasts, track lifecycle, and evaluate AI donor matches
+                  Manage hospital requests and review compatible donors
                 </p>
               </div>
 
@@ -848,26 +837,27 @@ function HospitalDashboard({ user, onLogout }) {
                           </td>
                           <td style={{ padding: '0.85rem 0.5rem', textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
-                              {/* AI Matching Button */}
                               <button
+                                type="button"
+                                disabled={matchesLoading}
                                 onClick={() => handleViewMatches(req)}
                                 style={{
-                                  background: 'linear-gradient(135deg, #eef2ff, #e0e7ff)',
-                                  border: '1px solid #c7d2fe',
-                                  color: '#4338ca',
+                                  background: '#fef2f2',
+                                  border: '1px solid #fecaca',
+                                  color: '#b91c1c',
                                   padding: '5px 9px',
                                   borderRadius: '6px',
                                   fontSize: '0.78rem',
                                   fontWeight: 700,
-                                  cursor: 'pointer',
+                                  cursor: matchesLoading ? 'wait' : 'pointer',
+                                  opacity: matchesLoading ? 0.65 : 1,
                                   display: 'flex',
                                   alignItems: 'center',
                                   gap: '4px',
                                 }}
-                                title="Run 5-factor AI matching engine"
+                                title="View eligible donors"
                               >
-                                <SparklesIcon size={14} color="#4338ca" />
-                                <span>AI Matches</span>
+                                <span>Compatible Donors</span>
                               </button>
 
                               {/* Status Transition Actions */}
@@ -908,19 +898,18 @@ function HospitalDashboard({ user, onLogout }) {
           </section>
         </div>
 
-        {/* AI Donor Matching & Recommendations Modal */}
+        {/* Compatible Donors Modal */}
         {selectedRequest && (
           <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
             <div style={{ background: '#ffffff', width: '100%', maxWidth: '720px', borderRadius: '16px', maxHeight: '85vh', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', overflow: 'hidden' }}>
-              {/* Modal Header */}
-              <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #e2e8f0', background: 'linear-gradient(135deg, #f8fafc, #f1f5f9)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #e2e8f0', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #4f46e5, #4338ca)', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <SparklesIcon size={18} color="#ffffff" />
+                  <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: '#fee2e2', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <BloodDropIcon size={18} color="#b91c1c" />
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: '#0f172a' }}>
-                      AI Donor Match Scoring
+                      Compatible Donors
                     </h3>
                     <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
                       Request #{selectedRequest.id} · Target: <strong style={{ color: '#b91c1c' }}>{selectedRequest.blood_group}</strong> ({selectedRequest.units_needed} units, {selectedRequest.urgency} urgency)
@@ -929,59 +918,58 @@ function HospitalDashboard({ user, onLogout }) {
                 </div>
 
                 <button
-                  onClick={() => { setSelectedRequest(null); setActiveMatches(null); }}
+                  type="button"
+                  aria-label="Close compatible donor list"
+                  onClick={() => { setSelectedRequest(null); setActiveMatches(null); setMatchesError(''); }}
                   style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
                 >
                   <XIcon size={20} />
                 </button>
               </div>
 
-              {/* Modal Body */}
               <div style={{ padding: '1.5rem', overflowY: 'auto' }}>
-                {/* 5-Factor Algorithm Insight Banner */}
-                <div style={{ background: '#eef2ff', border: '1px solid #c7d2fe', borderRadius: '10px', padding: '0.85rem 1rem', marginBottom: '1.25rem', fontSize: '0.825rem', color: '#312e81', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <HeartPulseIcon size={20} color="#4338ca" style={{ flexShrink: 0 }} />
-                  <div>
-                    <strong>Intelligent 5-Factor Ranking:</strong> Donors evaluated on <strong>RBC Compatibility (30pts)</strong>, <strong>Haversine Geo Distance (25pts)</strong>, <strong>Urgency Bias (20pts)</strong>, <strong>Donation Interval (15pts)</strong>, and <strong>Availability (10pts)</strong>.
-                  </div>
-                </div>
-
                 {matchesLoading ? (
                   <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
-                    <div className="spinner" style={{ margin: '0 auto 1rem', borderTopColor: '#4f46e5' }}></div>
+                    <div className="spinner" style={{ margin: '0 auto 1rem' }}></div>
                     <div style={{ fontSize: '0.95rem', fontWeight: 700, color: '#1e293b' }}>
-                      Running Proximity & Compatibility Analysis…
+                      Finding compatible donors…
                     </div>
                     <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '4px' }}>
-                      Querying regional blood registry and calculating spatial decay scores.
+                      Checking blood group, availability, donation eligibility, and distance.
                     </div>
+                  </div>
+                ) : matchesError ? (
+                  <div style={{ textAlign: 'center', padding: '2rem 1rem' }}>
+                    <p role="alert" style={{ color: '#991b1b', fontSize: '0.9rem', margin: '0 0 1rem' }}>
+                      {matchesError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleViewMatches(selectedRequest)}
+                      style={{ background: '#b91c1c', border: 'none', borderRadius: '8px', color: '#ffffff', cursor: 'pointer', fontWeight: 700, padding: '0.6rem 1rem' }}
+                    >
+                      Try again
+                    </button>
                   </div>
                 ) : !activeMatches || activeMatches.length === 0 ? (
                   <div style={{ textAlign: 'center', padding: '3rem 1rem', background: '#f8fafc', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
                     <div style={{ fontSize: '1rem', fontWeight: 700, color: '#334155' }}>
-                      No compatible donors currently available in vicinity
-                    </div>
-                    <div style={{ fontSize: '0.825rem', color: '#64748b', marginTop: '6px' }}>
-                      Donors may be in their 56-day post-donation recovery window or beyond current dispatch radius.
+                      No compatible donors are currently available for this request.
                     </div>
                   </div>
                 ) : (
                   <div>
                     <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.04em' }}>
-                      Ranked Eligible Donors ({activeMatches.length} Matches Found)
+                      Compatible donors ({activeMatches.length})
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                      {activeMatches.map((donor, idx) => {
-                        const score = donor.match_score ?? donor.score ?? 0;
-                        const isHighRank = score >= 70;
-
-                        return (
+                      {activeMatches.map((donor) => (
                           <div
-                            key={donor.donor_id || idx}
+                            key={donor.id}
                             style={{
                               background: '#ffffff',
-                              border: isHighRank ? '1.5px solid #a5b4fc' : '1px solid #e2e8f0',
+                              border: '1px solid #e2e8f0',
                               borderRadius: '12px',
                               padding: '1rem 1.25rem',
                               display: 'flex',
@@ -997,32 +985,17 @@ function HospitalDashboard({ user, onLogout }) {
                                 {donor.blood_group}
                               </div>
                               <div>
-                                <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                  <span>{donor.name || `Donor #${donor.donor_id}`}</span>
-                                  {idx === 0 && (
-                                    <span style={{ background: '#dcfce7', color: '#166534', fontSize: '0.68rem', fontWeight: 700, padding: '2px 6px', borderRadius: '4px', textTransform: 'uppercase' }}>
-                                      ★ Best Match
-                                    </span>
-                                  )}
+                                <div style={{ fontWeight: 800, fontSize: '0.95rem', color: '#0f172a' }}>
+                                  {donor.name || `Donor #${donor.id}`}
                                 </div>
                                 <div style={{ fontSize: '0.78rem', color: '#64748b', display: 'flex', gap: '12px', marginTop: '3px' }}>
-                                  <span>📍 {donor.distance_km != null ? `${donor.distance_km} km away` : 'Within radius'}</span>
+                                  <span>📍 {donor.distance_km != null ? `${Number(donor.distance_km).toFixed(1)} km away` : 'Distance unavailable'}</span>
                                   <span>📞 {donor.phone || 'Contact on accept'}</span>
                                 </div>
                               </div>
                             </div>
 
-                            {/* Score & Dispatch Action */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <div style={{ textAlign: 'right' }}>
-                                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: isHighRank ? '#4338ca' : '#0f172a', fontFamily: 'var(--font-mono)' }}>
-                                  {score}<span style={{ fontSize: '0.75rem', color: '#64748b' }}>/100</span>
-                                </div>
-                                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: isHighRank ? '#4f46e5' : '#64748b', textTransform: 'uppercase' }}>
-                                  Match Confidence
-                                </div>
-                              </div>
-
+                            <div>
                               {donor.phone && (
                                 <a
                                   href={`tel:${donor.phone}`}
@@ -1034,8 +1007,7 @@ function HospitalDashboard({ user, onLogout }) {
                               )}
                             </div>
                           </div>
-                        );
-                      })}
+                      ))}
                     </div>
                   </div>
                 )}

@@ -227,7 +227,7 @@ function DonorDashboard({ user, onLogout }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontWeight: 800, fontSize: '1.2rem', color: '#0f172a', letterSpacing: '-0.02em' }}>
-                  SmartBlood <span style={{ color: '#b91c1c' }}>AI</span>
+                  SmartBlood
                 </span>
                 <span style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '6px', fontSize: '0.68rem', fontWeight: 700, padding: '2px 6px', color: '#166534', textTransform: 'uppercase' }}>
                   Donor Console

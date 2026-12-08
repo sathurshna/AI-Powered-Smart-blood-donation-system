@@ -4,7 +4,7 @@ import Register from './pages/Register';
 import HospitalDashboard from './pages/HospitalDashboard';
 import DonorDashboard from './pages/DonorDashboard';
 import { getUser, clearToken } from './services/auth.service';
-import { BloodDropIcon, SparklesIcon } from './components/Icons';
+import { BloodDropIcon, HeartPulseIcon } from './components/Icons';
 import './App.css';
 
 function App() {
@@ -60,7 +60,7 @@ function App() {
         {user.role === 'admin' && (
           <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', padding: '1.25rem', borderRadius: '12px', textAlign: 'left', marginBottom: '1.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#1e40af', fontWeight: 700, fontSize: '0.95rem', marginBottom: '6px' }}>
-              <SparklesIcon size={18} color="#1e40af" />
+              <HeartPulseIcon size={18} color="#1e40af" />
               <span>Platform Administration</span>
             </div>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#374151', lineHeight: 1.5 }}>
