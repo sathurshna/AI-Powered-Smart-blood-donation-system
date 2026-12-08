@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getDonorProfile, createDonorProfile, updateDonorProfile } from '../services/donor.service';
 import { getNearbyRequests, acceptBloodRequest } from '../services/request.service';
 import {
@@ -70,37 +70,7 @@ function DonorDashboard({ user, onLogout }) {
   const [acceptingId, setAcceptingId] = useState(null);
   const [acceptMessage, setAcceptMessage] = useState('');
 
-  useEffect(() => {
-    loadProfile();
-  }, []);
-
-  async function loadProfile() {
-    setProfileLoading(true);
-    setProfileError('');
-    try {
-      const data = await getDonorProfile();
-      setProfile(data);
-      if (data) {
-        setProfileForm({
-          name: data.name || '',
-          phone: data.phone || '',
-          blood_group: data.blood_group || 'O+',
-          latitude: data.latitude == null ? '' : String(data.latitude),
-          longitude: data.longitude == null ? '' : String(data.longitude),
-        });
-        loadNearby();
-      } else {
-        setIsEditingProfile(true);
-        setNearby([]);
-      }
-    } catch (err) {
-      setProfileError(err.message || 'Failed to load donor profile');
-    } finally {
-      setProfileLoading(false);
-    }
-  }
-
-  async function loadNearby() {
+  const loadNearby = useCallback(async () => {
     setRequestsLoading(true);
     setRequestError('');
     try {
@@ -111,7 +81,40 @@ function DonorDashboard({ user, onLogout }) {
     } finally {
       setRequestsLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    getDonorProfile()
+      .then((data) => {
+        if (!active) return;
+        setProfileError('');
+        setProfile(data);
+        if (data) {
+          setProfileForm({
+            name: data.name || '',
+            phone: data.phone || '',
+            blood_group: data.blood_group || 'O+',
+            latitude: data.latitude == null ? '' : String(data.latitude),
+            longitude: data.longitude == null ? '' : String(data.longitude),
+          });
+          loadNearby();
+        } else {
+          setIsEditingProfile(true);
+          setNearby([]);
+        }
+      })
+      .catch((err) => {
+        if (active) setProfileError(err.message || 'Failed to load donor profile');
+      })
+      .finally(() => {
+        if (active) setProfileLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [loadNearby]);
 
   function buildProfilePayload() {
     const payload = {
