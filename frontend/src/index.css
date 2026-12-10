@@ -13,11 +13,6 @@
   --crimson-100: #fee2e2;
   --crimson-50: #fef2f2;
 
-  /* AI Intelligence Accents */
-  --ai-indigo: #4f46e5;
-  --ai-indigo-light: #eef2ff;
-  --ai-indigo-border: #c7d2fe;
-
   /* Neutrals */
   --slate-950: #020617;
   --slate-900: #0f172a;
@@ -114,19 +109,4 @@ input, select, textarea {
   padding: 3px 10px;
   border-radius: 9999px;
   text-transform: uppercase;
-}
-
-@keyframes pulseGlow {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.75;
-    transform: scale(1.05);
-  }
-}
-
-.pulse-indicator {
-  animation: pulseGlow 2.5s infinite ease-in-out;
 }

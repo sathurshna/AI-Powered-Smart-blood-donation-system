@@ -130,74 +130,6 @@
   max-width: 440px;
 }
 
-/* AI Telemetry Card in Hero */
-.ai-telemetry-card {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 14px;
-  padding: 1.25rem 1.5rem;
-  margin-top: 1.75rem;
-}
-
-.ai-telemetry-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-  font-size: 0.825rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.95);
-}
-
-.telemetry-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(16, 185, 129, 0.25);
-  border: 1px solid rgba(16, 185, 129, 0.5);
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  color: #a7f3d0;
-}
-
-.telemetry-dot {
-  width: 6px;
-  height: 6px;
-  background: #34d399;
-  border-radius: 50%;
-  box-shadow: 0 0 8px #34d399;
-}
-
-.telemetry-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.telemetry-stat {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
-  text-align: center;
-}
-
-.telemetry-stat-value {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #ffffff;
-  font-family: var(--font-mono);
-}
-
-.telemetry-stat-label {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.8);
-  margin-top: 2px;
-}
-
 .auth-hero-footer {
   font-size: 0.825rem;
   color: rgba(255, 255, 255, 0.75);
@@ -308,7 +240,7 @@
   color: var(--slate-600);
 }
 
-/* Remember & Forgot Row */
+/* Remembered Email Row */
 .form-meta-row {
   display: flex;
   justify-content: space-between;
@@ -331,22 +263,6 @@
   height: 16px;
   accent-color: var(--crimson-700);
   cursor: pointer;
-}
-
-.forgot-password-link {
-  color: var(--crimson-700);
-  font-weight: 600;
-  text-decoration: none;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.forgot-password-link:hover {
-  text-decoration: underline;
-  color: var(--crimson-800);
 }
 
 /* Submit Button */

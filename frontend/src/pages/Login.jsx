@@ -2,16 +2,13 @@ import { useState } from 'react';
 import { loginUser, saveToken, saveUser } from '../services/auth.service';
 import {
   BloodDropIcon,
-  HeartPulseIcon,
   MailIcon,
   LockIcon,
   EyeIcon,
   EyeOffIcon,
-  SparklesIcon,
   AlertTriangleIcon,
   ShieldCheckIcon,
   ArrowRightIcon,
-  XIcon,
 } from '../components/Icons';
 
 function Login({ onLogin, onSwitchToRegister }) {
@@ -21,7 +18,6 @@ function Login({ onLogin, onSwitchToRegister }) {
   const [rememberMe, setRememberMe] = useState(() => Boolean(localStorage.getItem('remembered_email')));
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showForgotModal, setShowForgotModal] = useState(false);
 
   async function handleLogin(event) {
     event.preventDefault();
@@ -92,14 +88,14 @@ function Login({ onLogin, onSwitchToRegister }) {
               <BloodDropIcon size={24} color="#ffffff" />
             </div>
             <div className="auth-brand-title">
-              SmartBlood <span style={{ color: '#fecdd3' }}>AI</span>
+              SmartBlood
               <span className="auth-brand-badge">Clinical v2.4</span>
             </div>
           </div>
 
           <div className="auth-hero-content">
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, marginBottom: '1.25rem' }}>
-              <SparklesIcon size={14} color="#ffffff" /> Intelligent Blood Logistics
+              Hospital and donor coordination
             </div>
             <h1 className="auth-hero-headline">
               Precision donor matching when seconds save lives.
@@ -107,34 +103,6 @@ function Login({ onLogin, onSwitchToRegister }) {
             <p className="auth-hero-subtitle">
               Connecting regional hospitals directly with qualified, geographically ranked blood donors using real-time compatibility and proximity dispatch.
             </p>
-
-            {/* Smart Telemetry Card */}
-            <div className="ai-telemetry-card">
-              <div className="ai-telemetry-header">
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <HeartPulseIcon size={16} color="#ffffff" />
-                  Dispatch Engine
-                </span>
-                <span className="telemetry-status-pill">
-                  <span className="telemetry-dot pulse-indicator"></span>
-                  Active Protocol
-                </span>
-              </div>
-              <div className="telemetry-grid">
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">5-Factor</div>
-                  <div className="telemetry-stat-label">Scoring Logic</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">Haversine</div>
-                  <div className="telemetry-stat-label">Geo Radius</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">Instant</div>
-                  <div className="telemetry-stat-label">Hospital Push</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="auth-hero-footer">
@@ -206,7 +174,7 @@ function Login({ onLogin, onSwitchToRegister }) {
               </div>
             </div>
 
-            {/* Meta Row: Remember Me & Forgot Password */}
+            {/* Remembered email preference */}
             <div className="form-meta-row">
               <label className="remember-checkbox-label">
                 <input
@@ -216,13 +184,6 @@ function Login({ onLogin, onSwitchToRegister }) {
                 />
                 <span>Remember me</span>
               </label>
-              <button
-                type="button"
-                className="forgot-password-link"
-                onClick={() => setShowForgotModal(true)}
-              >
-                Forgot password?
-              </button>
             </div>
 
             {/* Submit Button */}
@@ -272,45 +233,6 @@ function Login({ onLogin, onSwitchToRegister }) {
         </div>
       </div>
 
-      {/* Forgot Password Modal */}
-      {showForgotModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
-          <div style={{ background: '#ffffff', borderRadius: '16px', maxWidth: '440px', width: '100%', padding: '2rem', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)', position: 'relative' }}>
-            <button
-              onClick={() => setShowForgotModal(false)}
-              style={{ position: 'absolute', top: '16px', right: '16px', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '4px' }}
-              aria-label="Close"
-            >
-              <XIcon size={20} />
-            </button>
-
-            <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#fee2e2', color: '#b91c1c', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-              <LockIcon size={20} />
-            </div>
-
-            <h3 style={{ margin: '0 0 0.5rem 0', fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
-              Password Reset Assistance
-            </h3>
-            <p style={{ color: '#475569', fontSize: '0.9rem', lineHeight: 1.6, margin: '0 0 1.25rem 0' }}>
-              For institution security, password recovery is managed via your administrator or automated identity dispatch.
-            </p>
-
-            <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '0.85rem', fontSize: '0.85rem', color: '#334155', marginBottom: '1.5rem' }}>
-              <strong>Demo Environment Note:</strong><br />
-              Use registered hospital accounts, or click <strong>Register now</strong> to provision a new hospital account instantly.
-            </div>
-
-            <button
-              type="button"
-              className="btn-primary"
-              style={{ height: '42px' }}
-              onClick={() => setShowForgotModal(false)}
-            >
-              Back to Sign In
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -2,14 +2,12 @@ import { useState } from 'react';
 import { loginUser, registerUser, saveToken, saveUser } from '../services/auth.service';
 import {
   BloodDropIcon,
-  HeartPulseIcon,
   MailIcon,
   LockIcon,
   EyeIcon,
   EyeOffIcon,
   HospitalIcon,
   DonorIcon,
-  SparklesIcon,
   AlertTriangleIcon,
   ShieldCheckIcon,
   ArrowRightIcon,
@@ -71,48 +69,21 @@ function Register({ onRegister, onSwitchToLogin }) {
               <BloodDropIcon size={24} color="#ffffff" />
             </div>
             <div className="auth-brand-title">
-              SmartBlood <span style={{ color: '#fecdd3' }}>AI</span>
+              SmartBlood
               <span className="auth-brand-badge">Enrollment</span>
             </div>
           </div>
 
           <div className="auth-hero-content">
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.15)', padding: '4px 10px', borderRadius: '999px', fontSize: '0.75rem', fontWeight: 700, marginBottom: '1.25rem' }}>
-              <SparklesIcon size={14} color="#ffffff" /> Join Emergency Blood Grid
+              Join Emergency Blood Grid
             </div>
             <h1 className="auth-hero-headline">
-              Transform emergency blood response with smart technology.
+              Coordinate emergency blood requests with nearby eligible donors.
             </h1>
             <p className="auth-hero-subtitle">
               Whether you are a medical institution coordinating critical blood requirements or a volunteer donor ready to save lives, our platform ensures zero minutes wasted.
             </p>
-
-            <div className="ai-telemetry-card">
-              <div className="ai-telemetry-header">
-                <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <HeartPulseIcon size={16} color="#ffffff" />
-                  Network Assurance
-                </span>
-                <span className="telemetry-status-pill">
-                  <span className="telemetry-dot pulse-indicator"></span>
-                  Verified Nodes
-                </span>
-              </div>
-              <div className="telemetry-grid">
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">Instant</div>
-                  <div className="telemetry-stat-label">Verification</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">Strict</div>
-                  <div className="telemetry-stat-label">Privacy Shield</div>
-                </div>
-                <div className="telemetry-stat">
-                  <div className="telemetry-stat-value">24/7</div>
-                  <div className="telemetry-stat-label">Availability</div>
-                </div>
-              </div>
-            </div>
           </div>
 
           <div className="auth-hero-footer">
